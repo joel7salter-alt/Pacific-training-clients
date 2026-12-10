@@ -37,11 +37,28 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
 .save-bar{position:fixed;bottom:0;left:0;right:0;background:#161a22;border-top:1px solid #2a3040;padding:12px 20px;display:flex;align-items:center;justify-content:center;gap:12px;z-index:100;flex-wrap:wrap;}
 .save-btn{background:#00d4ff;color:#000;border:none;border-radius:8px;padding:10px 22px;font-size:14px;font-weight:700;cursor:pointer;}
 .share-btn{background:#1e2330;color:#e8eaf0;border:1px solid #2a3040;border-radius:8px;padding:10px 22px;font-size:14px;font-weight:700;cursor:pointer;}
+.riskwarn{background:#2a1a12;border-bottom:2px solid #e4572e;padding:14px 16px;}
+.riskwarn .rw-ttl{color:#ff8a5c;font-size:13px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;margin-bottom:8px;}
+.riskwarn ul{margin:0;padding-left:18px;}
+.riskwarn li{color:#e8d9d2;font-size:13px;line-height:1.5;margin-bottom:5px;}
+.riskwarn li:last-child{margin-bottom:0;}
+.riskwarn b{color:#fff;}
 .save-status{font-size:12px;color:#00e676;font-weight:600;}
 </style></head><body>
 <div class="header">
   <div class="logo">PACIFIC<span>TRAINING</span></div>
   <div class="hname">Will Riley</div>
+</div>
+<div class="riskwarn">
+  <div class="rw-ttl">&#9888;&#65039; Before you train &mdash; read this</div>
+  <ul>
+    <li>Strength and speed training carries a real risk of injury. <b>Joel is not with you</b> and cannot see what you are doing.</li>
+    <li><b>Technique before weight, every session.</b> Watch the demo and read the notes before your first set. Keep the weight light until the movement feels easy.</li>
+    <li>If something hurts, <b>stop, skip it, and message Joel.</b> Never push through pain and never guess a substitute.</li>
+    <li>Don't max out or go heavier than the program says. Don't train while unwell or injured.</li>
+    <li>Make sure the place you are training is safe and that someone can help you if something goes wrong.</li>
+    <li>Joel is a coach, not a doctor or physio. Nothing here replaces medical advice.</li>
+  </ul>
 </div>
 <div class="sync-bar" id="sync-bar">⏳ Loading your program...</div>
 
@@ -59,6 +76,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
   <button class="wtab" data-w="8" onclick="showWeek(8)">W8</button>
 </div>
 <div class="content" id="week-content"></div>
+<div class="content" id="myplan-wrap"></div>
 <div class="save-bar">
   <button class="save-btn" onclick="saveProgress()">💾 Save Progress</button>
   <button class="share-btn" onclick="shareProgress()">📋 Share with Coach</button>
@@ -171,19 +189,20 @@ function renderExercises(s,si,wts){
        +'<div class="log-field"><label>My Notes</label><textarea placeholder="How did it feel?" class="log-ta" data-k="'+k+'" data-f="n" oninput="defer()">'+(sv.n||'')+'</textarea></div>'
        +'</div></div>';
     } else {
-      const col=gc(ex.muscleGroup);
+      const isMob=s.sessionType==='mobility';
+      const col=isMob?'#c084fc':gc(ex.muscleGroup);
       const ssI=ex.supersetGroup?ssInfo[ex.supersetGroup]:null;
       const ssN=ex.supersetGroup?ssCount[ex.supersetGroup]:0;
       const ssLab=(ssN===2?'Superset':ssN===3?'Tri-Set':'Giant Set '+ssN+'×')+((ssI&&ssMulti)?(' '+ssI.letter):'');
-      h+='<div class="ex-card"'+(ssI?' style="border-color:'+ssI.color+';box-shadow:inset 5px 0 0 0 '+ssI.color+';"':'')+'>'
+      h+='<div class="ex-card"'+(ssI?' style="border-color:'+ssI.color+';box-shadow:inset 5px 0 0 0 '+ssI.color+';"':(isMob?' style="border-color:#c084fc40;"':''))+'>'
        +(ssI?'<div style="display:inline-block;background:'+ssI.color+';color:#04121b;font-size:10px;font-weight:800;letter-spacing:0.5px;text-transform:uppercase;padding:3px 9px;border-radius:99px;margin-bottom:8px;">🔗 '+ssLab+'</div>':'')
-       +'<div class="muscle-badge" style="background:'+col+'22;color:'+col+';border:1px solid '+col+'55;">'+(ex.muscleGroup||'Exercise')+'</div>'
+       +'<div class="muscle-badge" style="background:'+col+'22;color:'+col+';border:1px solid '+col+'55;">'+(isMob?'🧘 ':'')+(ex.muscleGroup||'Exercise')+'</div>'
        +'<div class="ex-name">'+(ex.exercise||'—')+'</div>'
-       +'<div class="sets-reps">'+(ex.sets||'–')+' sets × '+(ex.reps||'–')+' reps</div>'
+       +'<div class="sets-reps"'+(isMob?' style="color:#c084fc;"':'')+'>'+(ex.sets||'–')+(isMob?' × ':' sets × ')+(ex.reps||'–')+(isMob?'':' reps')+'</div>'
        +(ex.coachNotes?'<div class="coach-notes"><span>📋</span><span>'+ex.coachNotes+'</span></div>':'')
        +(ex.videoUrl?'<a href="'+ex.videoUrl+'" target="_blank" class="video-btn">▶ Watch Video</a>':'')
        +'<div class="log-section">'
-       +'<div class="log-field"><label>Weight Used</label><input type="text" placeholder="e.g. 80kg" class="log-input" data-k="'+k+'" data-f="w" value="'+(sv.w||'')+'" oninput="defer()"></div>'
+       +'<div class="log-field"><label>'+(isMob?'Completed?':'Weight Used')+'</label><input type="text" placeholder="'+(isMob?'e.g. Done / felt tight':'e.g. 80kg')+'" class="log-input" data-k="'+k+'" data-f="w" value="'+(sv.w||'')+'" oninput="defer()"></div>'
        +'<div class="log-field"><label>My Notes</label><textarea placeholder="How did it feel?" class="log-ta" data-k="'+k+'" data-f="n" oninput="defer()">'+(sv.n||'')+'</textarea></div>'
        +'</div></div>';
     }
@@ -200,13 +219,54 @@ function render(w){
   let h='<div class="week-heading">'+lbl+'</div>'+dayStrip(wd);
   wd.sessions.forEach((s,si)=>{
     const isCardio=s.sessionType==='cardio';
-    const titleColor=isCardio?'#00e676':'#00d4ff';
-    const typeBadge=isCardio?'<span style="font-size:10px;font-weight:700;background:#00e67620;color:#00e676;border:1px solid #00e67640;border-radius:99px;padding:2px 8px;margin-left:8px;">🏃 Conditioning</span>':'<span style="font-size:10px;font-weight:700;background:#ff6b3520;color:#ff6b35;border:1px solid #ff6b3540;border-radius:99px;padding:2px 8px;margin-left:8px;">💪 Strength</span>';
+    const isMob=s.sessionType==='mobility';
+    const titleColor=isCardio?'#00e676':isMob?'#c084fc':'#00d4ff';
+    const typeBadge=isCardio?'<span style="font-size:10px;font-weight:700;background:#00e67620;color:#00e676;border:1px solid #00e67640;border-radius:99px;padding:2px 8px;margin-left:8px;">🏃 Conditioning</span>':isMob?'<span style="font-size:10px;font-weight:700;background:#c084fc20;color:#c084fc;border:1px solid #c084fc40;border-radius:99px;padding:2px 8px;margin-left:8px;">🧘 Mobility</span>':'<span style="font-size:10px;font-weight:700;background:#ff6b3520;color:#ff6b35;border:1px solid #ff6b3540;border-radius:99px;padding:2px 8px;margin-left:8px;">💪 Strength</span>';
     h+='<div class="session-block"><div class="session-title" style="color:'+titleColor+';">'+(s.name||'Session '+(si+1))+typeBadge+'</div>';
     h+=renderExercises(s,si,wts);
     h+='</div>';
   });
   el.innerHTML=h;
+}
+var MYPLAN_DAYS=[['mon','Mon'],['tue','Tue'],['wed','Wed'],['thu','Thu'],['fri','Fri'],['sat','Sat'],['sun','Sun']];
+function myPlanGet(){
+  try{var l=JSON.parse(localStorage.getItem('pt_myplan_'+BIN)||'null');if(l)return l;}catch(e){}
+  return (prog&&prog.clientWeekPlan&&prog.clientWeekPlan.days)||{};
+}
+function renderMyPlan(){
+  var el=document.getElementById('myplan-wrap');
+  if(!el||!document.querySelector('.week-tabs'))return;
+  var d=myPlanGet();
+  var h='<div style="background:#161a22;border:1px solid #2a3040;border-radius:14px;padding:18px 20px;margin-bottom:24px;">'
+   +'<div style="font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:1px;color:#00e676;margin-bottom:4px;">📅 My Week Plan</div>'
+   +'<div style="font-size:12px;color:#6b7894;margin-bottom:12px;">Fill in what your week looks like and hit send — your coach sees this before programming your next week.</div>';
+  MYPLAN_DAYS.forEach(function(p){
+    h+='<div style="display:flex;align-items:center;gap:10px;margin-bottom:6px;">'
+     +'<span style="width:38px;font-size:11px;font-weight:800;color:#6b7894;text-transform:uppercase;">'+p[1]+'</span>'
+     +'<input data-day="'+p[0]+'" value="'+String(d[p[0]]||'').replace(/"/g,'&quot;').replace(/</g,'&lt;')+'" placeholder="e.g. Push / Rest / Work late" style="flex:1;background:#1e2330;border:1px solid #2a3040;border-radius:8px;color:#e8eaf0;padding:8px 11px;font-size:14px;">'
+     +'</div>';
+  });
+  h+='<button onclick="sendMyPlan()" style="margin-top:8px;background:#00e676;color:#03130a;border:none;border-radius:8px;padding:10px 20px;font-size:13px;font-weight:800;cursor:pointer;">📤 Send to Coach</button>'
+   +'<span id="myplan-status" style="font-size:12px;color:#00e676;margin-left:10px;"></span></div>';
+  el.innerHTML=h;
+}
+function sendMyPlan(){
+  var d={};
+  document.querySelectorAll('#myplan-wrap input[data-day]').forEach(function(i){d[i.dataset.day]=i.value.trim();});
+  localStorage.setItem('pt_myplan_'+BIN,JSON.stringify(d));
+  var st=document.getElementById('myplan-status');
+  st.textContent='Sending...';
+  (async function(){
+    try{
+      var get=await fetch('https://api.jsonbin.io/v3/b/'+BIN+'/latest',{headers:{'X-Master-Key':KEY}});
+      if(!get.ok)throw new Error();
+      var cur=(await get.json()).record||{};
+      cur.clientWeekPlan={days:d,updatedAt:new Date().toISOString()};
+      await fetch('https://api.jsonbin.io/v3/b/'+BIN,{method:'PUT',headers:{'Content-Type':'application/json','X-Master-Key':KEY},body:JSON.stringify(cur)});
+      st.textContent='✅ Sent to coach';
+    }catch(e){st.textContent='⚠️ Saved on phone — reconnect and hit send again';}
+    setTimeout(function(){st.textContent='';},4000);
+  })();
 }
 function defer(){clearTimeout(asTimer);asTimer=setTimeout(flush,1500);}
 function flush(){
@@ -266,10 +326,10 @@ function shareProgress(){
 
 async function init(){
   // Use embedded program data if available (no internet needed)
-  if(EMBEDDED){prog=EMBEDDED;render(curW);markTabs();setupArchBar();syncBar('',0);return;}
+  if(EMBEDDED){prog=EMBEDDED;render(curW);markTabs();setupArchBar();renderMyPlan();syncBar('',0);return;}
   // Otherwise try to fetch from JSONBin
   const cached=localStorage.getItem('pt_prog_'+BIN);
-  if(cached){try{prog=JSON.parse(cached);render(1);markTabs();setupArchBar();}catch(e){}}
+  if(cached){try{prog=JSON.parse(cached);render(1);markTabs();setupArchBar();renderMyPlan();}catch(e){}}
   syncBar(prog?'🔄 Checking for updates...':'⏳ Loading your program...');
   try{
     if(!BIN||BIN==='undefined')throw new Error('No program ID — ask your coach to resend the file.');
@@ -282,12 +342,12 @@ async function init(){
     const j=await r.json();
     prog=j.record;
     localStorage.setItem('pt_prog_'+BIN,JSON.stringify(prog));
-    render(curW);markTabs();setupArchBar();
+    render(curW);markTabs();setupArchBar();renderMyPlan();
     syncBar('✅ Program up to date',3000);
   }catch(e){
     const msg=e.name==='AbortError'?'❌ Connection timed out. Check your internet and tap a week tab to retry.':'❌ '+e.message;
     syncBar(msg,prog?5000:0);
-    if(prog){render(curW);markTabs();setupArchBar();}
+    if(prog){render(curW);markTabs();setupArchBar();renderMyPlan();}
   }
 }
 init();

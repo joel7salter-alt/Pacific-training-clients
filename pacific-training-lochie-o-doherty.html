@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
-<title>Pacific Training — Lachy O'doherty</title>
+<title>Pacific Training — Lochie O'doherty</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;}
 body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#0d0f14;color:#e8eaf0;min-height:100vh;padding-bottom:84px;}
@@ -37,11 +37,28 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
 .save-bar{position:fixed;bottom:0;left:0;right:0;background:#161a22;border-top:1px solid #2a3040;padding:12px 20px;display:flex;align-items:center;justify-content:center;gap:12px;z-index:100;flex-wrap:wrap;}
 .save-btn{background:#00d4ff;color:#000;border:none;border-radius:8px;padding:10px 22px;font-size:14px;font-weight:700;cursor:pointer;}
 .share-btn{background:#1e2330;color:#e8eaf0;border:1px solid #2a3040;border-radius:8px;padding:10px 22px;font-size:14px;font-weight:700;cursor:pointer;}
+.riskwarn{background:#2a1a12;border-bottom:2px solid #e4572e;padding:14px 16px;}
+.riskwarn .rw-ttl{color:#ff8a5c;font-size:13px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;margin-bottom:8px;}
+.riskwarn ul{margin:0;padding-left:18px;}
+.riskwarn li{color:#e8d9d2;font-size:13px;line-height:1.5;margin-bottom:5px;}
+.riskwarn li:last-child{margin-bottom:0;}
+.riskwarn b{color:#fff;}
 .save-status{font-size:12px;color:#00e676;font-weight:600;}
 </style></head><body>
 <div class="header">
   <div class="logo">PACIFIC<span>TRAINING</span></div>
-  <div class="hname">Lachy O'doherty</div>
+  <div class="hname">Lochie O'doherty</div>
+</div>
+<div class="riskwarn">
+  <div class="rw-ttl">&#9888;&#65039; Before you train &mdash; read this</div>
+  <ul>
+    <li>Strength and speed training carries a real risk of injury. <b>Joel is not with you</b> and cannot see what you are doing.</li>
+    <li><b>Technique before weight, every session.</b> Watch the demo and read the notes before your first set. Keep the weight light until the movement feels easy.</li>
+    <li>If something hurts, <b>stop, skip it, and message Joel.</b> Never push through pain and never guess a substitute.</li>
+    <li>Don't max out or go heavier than the program says. Don't train while unwell or injured.</li>
+    <li>Make sure the place you are training is safe and that someone can help you if something goes wrong.</li>
+    <li>Joel is a coach, not a doctor or physio. Nothing here replaces medical advice.</li>
+  </ul>
 </div>
 <div class="sync-bar" id="sync-bar">⏳ Loading your program...</div>
 
@@ -172,19 +189,20 @@ function renderExercises(s,si,wts){
        +'<div class="log-field"><label>My Notes</label><textarea placeholder="How did it feel?" class="log-ta" data-k="'+k+'" data-f="n" oninput="defer()">'+(sv.n||'')+'</textarea></div>'
        +'</div></div>';
     } else {
-      const col=gc(ex.muscleGroup);
+      const isMob=s.sessionType==='mobility';
+      const col=isMob?'#c084fc':gc(ex.muscleGroup);
       const ssI=ex.supersetGroup?ssInfo[ex.supersetGroup]:null;
       const ssN=ex.supersetGroup?ssCount[ex.supersetGroup]:0;
       const ssLab=(ssN===2?'Superset':ssN===3?'Tri-Set':'Giant Set '+ssN+'×')+((ssI&&ssMulti)?(' '+ssI.letter):'');
-      h+='<div class="ex-card"'+(ssI?' style="border-color:'+ssI.color+';box-shadow:inset 5px 0 0 0 '+ssI.color+';"':'')+'>'
+      h+='<div class="ex-card"'+(ssI?' style="border-color:'+ssI.color+';box-shadow:inset 5px 0 0 0 '+ssI.color+';"':(isMob?' style="border-color:#c084fc40;"':''))+'>'
        +(ssI?'<div style="display:inline-block;background:'+ssI.color+';color:#04121b;font-size:10px;font-weight:800;letter-spacing:0.5px;text-transform:uppercase;padding:3px 9px;border-radius:99px;margin-bottom:8px;">🔗 '+ssLab+'</div>':'')
-       +'<div class="muscle-badge" style="background:'+col+'22;color:'+col+';border:1px solid '+col+'55;">'+(ex.muscleGroup||'Exercise')+'</div>'
+       +'<div class="muscle-badge" style="background:'+col+'22;color:'+col+';border:1px solid '+col+'55;">'+(isMob?'🧘 ':'')+(ex.muscleGroup||'Exercise')+'</div>'
        +'<div class="ex-name">'+(ex.exercise||'—')+'</div>'
-       +'<div class="sets-reps">'+(ex.sets||'–')+' sets × '+(ex.reps||'–')+' reps</div>'
+       +'<div class="sets-reps"'+(isMob?' style="color:#c084fc;"':'')+'>'+(ex.sets||'–')+(isMob?' × ':' sets × ')+(ex.reps||'–')+(isMob?'':' reps')+'</div>'
        +(ex.coachNotes?'<div class="coach-notes"><span>📋</span><span>'+ex.coachNotes+'</span></div>':'')
        +(ex.videoUrl?'<a href="'+ex.videoUrl+'" target="_blank" class="video-btn">▶ Watch Video</a>':'')
        +'<div class="log-section">'
-       +'<div class="log-field"><label>Weight Used</label><input type="text" placeholder="e.g. 80kg" class="log-input" data-k="'+k+'" data-f="w" value="'+(sv.w||'')+'" oninput="defer()"></div>'
+       +'<div class="log-field"><label>'+(isMob?'Completed?':'Weight Used')+'</label><input type="text" placeholder="'+(isMob?'e.g. Done / felt tight':'e.g. 80kg')+'" class="log-input" data-k="'+k+'" data-f="w" value="'+(sv.w||'')+'" oninput="defer()"></div>'
        +'<div class="log-field"><label>My Notes</label><textarea placeholder="How did it feel?" class="log-ta" data-k="'+k+'" data-f="n" oninput="defer()">'+(sv.n||'')+'</textarea></div>'
        +'</div></div>';
     }
@@ -201,8 +219,9 @@ function render(w){
   let h='<div class="week-heading">'+lbl+'</div>'+dayStrip(wd);
   wd.sessions.forEach((s,si)=>{
     const isCardio=s.sessionType==='cardio';
-    const titleColor=isCardio?'#00e676':'#00d4ff';
-    const typeBadge=isCardio?'<span style="font-size:10px;font-weight:700;background:#00e67620;color:#00e676;border:1px solid #00e67640;border-radius:99px;padding:2px 8px;margin-left:8px;">🏃 Conditioning</span>':'<span style="font-size:10px;font-weight:700;background:#ff6b3520;color:#ff6b35;border:1px solid #ff6b3540;border-radius:99px;padding:2px 8px;margin-left:8px;">💪 Strength</span>';
+    const isMob=s.sessionType==='mobility';
+    const titleColor=isCardio?'#00e676':isMob?'#c084fc':'#00d4ff';
+    const typeBadge=isCardio?'<span style="font-size:10px;font-weight:700;background:#00e67620;color:#00e676;border:1px solid #00e67640;border-radius:99px;padding:2px 8px;margin-left:8px;">🏃 Conditioning</span>':isMob?'<span style="font-size:10px;font-weight:700;background:#c084fc20;color:#c084fc;border:1px solid #c084fc40;border-radius:99px;padding:2px 8px;margin-left:8px;">🧘 Mobility</span>':'<span style="font-size:10px;font-weight:700;background:#ff6b3520;color:#ff6b35;border:1px solid #ff6b3540;border-radius:99px;padding:2px 8px;margin-left:8px;">💪 Strength</span>';
     h+='<div class="session-block"><div class="session-title" style="color:'+titleColor+';">'+(s.name||'Session '+(si+1))+typeBadge+'</div>';
     h+=renderExercises(s,si,wts);
     h+='</div>';
